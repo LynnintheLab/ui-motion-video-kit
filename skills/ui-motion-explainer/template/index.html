@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<title>UI motion explainer starter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Noto+Sans+Myanmar:wght@400;600;700;800&display=block" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+/* ============ LOOK TOKENS — switch with the class on #root: look-paper | look-amber | look-blue ============ */
+.look-paper { --bg-top:#FDFDFD; --bg-bot:#E9E9E5; --ink:#0A0A0A; --ink-2:#6B6B6B; --accent:#0A0A0A; --on-accent:#FFFFFF; --card:#FFFFFF; --card-ink:#0A0A0A; --bubble:#0A0A0A; --shadow:0 18px 40px rgba(0,0,0,.10); }
+.look-amber { --bg-top:#FCF5E0; --bg-bot:#EFAC3E; --ink:#FFFFFF; --ink-2:#FFF3D6; --accent:#FFFFFF; --on-accent:#B87508; --card:#FFFBF2; --card-ink:#3A2A10; --bubble:#E3A033; --shadow:0 18px 40px rgba(150,90,0,.18); }
+.look-blue  { --bg-top:#FBFBFB; --bg-bot:#EBEFFC; --ink:#0B1020; --ink-2:#5C667A; --accent:#1F6BFF; --on-accent:#FFFFFF; --card:#FFFFFF; --card-ink:#0B1020; --bubble:#1F6BFF; --shadow:0 18px 40px rgba(20,40,120,.12); }
+
+body { margin:0; background:#000; }
+#root { position:relative; width:1080px; height:1920px; overflow:hidden;
+  font-family:"Noto Sans Myanmar", "Inter", "SF Pro Display", system-ui, sans-serif; color:var(--ink); }
+.bg { position:absolute; inset:0; background: radial-gradient(120% 70% at 50% 0%, var(--bg-top) 0%, var(--bg-bot) 100%); }
+.look-amber .bg { background: radial-gradient(70% 45% at 45% 18%, #FBE7A8 0%, #F5B33A 55%, #EFAC3E 100%); }
+.clip { position:absolute; inset:0; }
+.center { position:absolute; left:0; width:1080px; text-align:center; }
+
+/* type */
+.kicker { font-size:44px; font-weight:600; }
+.hero   { font-family:"Inter","SF Pro Display",system-ui,sans-serif; font-size:150px; font-weight:800; letter-spacing:-2px; line-height:1.02; }
+.h2     { font-size:60px; font-weight:700; }
+.num    { font-family:"Inter","SF Pro Display",system-ui,sans-serif; font-size:96px; font-weight:800; }
+.ch     { display:inline-block; }
+.uline  { position:relative; display:inline-block; }
+.uline i { position:absolute; left:0; right:0; bottom:6px; height:8px; background:var(--ink); transform-origin:left center; transform:scaleX(0); }
+
+/* pill (black capsule / accent capsule) */
+.pill { display:inline-block; padding:10px 30px 14px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-size:42px; font-weight:700; opacity:0; }
+
+/* progress bar: 4 segments, active one dark */
+.prog { position:absolute; top:170px; left:150px; width:780px; display:flex; gap:18px; }
+.prog b { flex:1; height:8px; border-radius:8px; background:rgba(0,0,0,.12); }
+.prog b.on { background:var(--ink); }
+
+/* input bar */
+.input { position:absolute; left:110px; width:860px; height:96px; border-radius:48px; background:var(--card); box-shadow:var(--shadow);
+  display:flex; align-items:center; padding:0 36px; box-sizing:border-box; font-size:36px; color:var(--card-ink); }
+.input .plus { font-size:46px; color:var(--card-ink); opacity:.45; margin-right:24px; }
+.input .typed { white-space:nowrap; clip-path: inset(0 100% 0 0); }
+.input .send { margin-left:auto; width:58px; height:58px; border-radius:50%; background:#C9CED8; }
+
+/* card with status badge */
+.card { position:absolute; color:var(--card-ink); background:var(--card); border-radius:28px; box-shadow:var(--shadow); display:grid; place-items:center; }
+.badge { position:absolute; top:-22px; right:-22px; width:56px; height:56px; border-radius:50%; display:grid; place-items:center; color:#fff; font:800 34px/1 system-ui; transform:scale(0); }
+.badge.no  { background:#E5342F; }
+.badge.yes { background:#0A0A0A; }
+
+/* red cross drawn over an icon */
+.xmark { position:absolute; inset:0; }
+.xmark i { position:absolute; left:50%; top:50%; width:130%; height:14px; margin-left:-65%; margin-top:-7px; border-radius:7px; background:#E5342F; transform-origin:left center; }
+
+/* phone mockup (drawn, no real UI) */
+.phone { position:absolute; left:290px; top:800px; width:500px; height:980px; border-radius:76px; background:#111; padding:14px; box-sizing:border-box; box-shadow:0 40px 80px rgba(0,0,0,.25); }
+.phone .scr { width:100%; height:100%; border-radius:64px; background:#fff; position:relative; overflow:hidden; }
+.phone .island { position:absolute; top:22px; left:50%; width:150px; height:42px; margin-left:-75px; border-radius:21px; background:#111; }
+.bubble { position:absolute; right:28px; white-space:nowrap; padding:18px 24px; border-radius:28px; background:var(--bubble); color:#FFFFFF; font-size:26px; opacity:0; }
+.bubble.in { left:28px; right:auto; background:#EEF0F4; color:#0B1020; }
+
+/* checklist chip */
+.chip { position:absolute; left:250px; height:84px; padding:0 34px 0 24px; border-radius:42px; background:var(--card); box-shadow:var(--shadow);
+  display:flex; align-items:center; gap:18px; font-size:36px; font-weight:700; color:var(--card-ink); opacity:0; }
+.chip .tick { width:44px; height:44px; border-radius:50%; background:var(--card-ink); color:#fff; display:grid; place-items:center; font:800 26px/1 system-ui; }
+
+/* brand slot (outro) — placeholders only */
+.mark { width:180px; height:180px; border-radius:44px; background:var(--accent); margin:0 auto; opacity:0; }
+.word { display:inline-block; font-family:"Inter",system-ui,sans-serif; font-size:84px; font-weight:800; clip-path: inset(0 100% 0 0); }
+.handle { display:inline-block; margin-top:36px; padding:14px 32px; border-radius:999px; background:var(--card); box-shadow:var(--shadow); font-size:34px; font-weight:700; color:var(--card-ink); opacity:0; }
+</style>
+</head>
+<body>
+<div id="root" class="look-paper" data-composition-id="main" data-width="1080" data-height="1920" data-duration="11">
+  <div class="bg"></div>
+
+  <!-- S1 HOOK: kicker + letter blur-in hero + underline + sub + pill -->
+  <section id="s1" class="clip" data-start="0" data-duration="3.2" data-track-index="1">
+    <div class="center kicker s1-k" style="top:560px">ဒီလိုမျိုး</div>
+    <div class="center hero" style="top:640px"><span class="split s1-a">Motion</span></div>
+    <div class="center hero" style="top:795px"><span class="uline"><span class="split s1-b">Graphic</span><i class="s1-u"></i></span></div>
+    <div class="center h2 s1-c" style="top:985px">Video တွေ</div>
+    <div class="center" style="top:1120px"><span class="pill s1-p">လုပ်ချင်နေပြီလား</span></div>
+  </section>
+
+  <!-- S2 STEP 01: progress bar, number, input typing, wrong card -> right card -->
+  <section id="s2" class="clip" data-start="3.2" data-duration="3.4" data-track-index="2">
+    <div class="prog s2-prog"><b class="on"></b><b></b><b></b><b></b></div>
+    <div class="center num s2-n" style="top:210px">01</div>
+    <div class="center h2 s2-t" style="top:330px">9:16 ဒေါင်လိုက်</div>
+    <div class="input s2-in" style="top:440px"><span class="plus">+</span><span class="typed s2-typed">9:16 ဒေါင်လိုက် Video လုပ်ပေး</span><span class="send s2-send"></span></div>
+    <div class="card s2-wide" style="left:290px; top:780px; width:500px; height:290px"><span class="num" style="font-size:90px">16:9</span><span class="badge no s2-bx">✕</span></div>
+    <div class="card s2-tall" style="left:395px; top:700px; width:290px; height:520px; opacity:0"><span class="num" style="font-size:90px">9:16</span><span class="badge yes s2-by">✓</span></div>
+    <div class="center s2-dim" style="top:1250px; font:700 34px Inter,system-ui; opacity:0">1080 × 1920</div>
+  </section>
+
+  <!-- S3 PROOF: phone rises, chat bubbles, checklist chips -->
+  <section id="s3" class="clip" data-start="6.6" data-duration="2.6" data-track-index="3">
+    <div class="center h2 s3-t" style="top:300px">ဒီ ၄ ချက်လုံး</div>
+    <div class="phone s3-ph"><div class="scr"><div class="island"></div>
+      <div class="bubble s3-b1" style="top:180px">Motion Graphic Video လုပ်ပေး</div>
+      <div class="bubble in s3-b2" style="top:330px">ဟုတ်ကဲ့ — ပြင်ဆင်ပေးနေပါပြီ</div>
+    </div></div>
+    <div class="chip s3-c1" style="top:470px"><span class="tick">✓</span>9:16 ဒေါင်လိုက်</div>
+    <div class="chip s3-c2" style="top:575px; left:330px"><span class="tick">✓</span>စာတိုတို ကြီးကြီး</div>
+  </section>
+
+  <!-- S4 OUTRO: brand slot (placeholders) -->
+  <section id="s4" class="clip" data-start="9.2" data-duration="1.8" data-track-index="4">
+    <div class="center" style="top:700px"><div class="mark s4-m"></div></div>
+    <div class="center" style="top:930px"><span class="word s4-w">{BRAND}</span></div>
+    <div class="center" style="top:1040px"><span class="handle s4-h">{CONTACT}</span></div>
+  </section>
+</div>
+
+<script>
+/* ================= HELPERS (deterministic; every helper = (tl, selector, time, options)) ================= */
+const U = {};
+/* split Latin text into letters; Burmese is split by grapheme cluster, never by code point */
+U.split = (sel) => document.querySelectorAll(sel).forEach((el) => {
+  const seg = new Intl.Segmenter("my", { granularity: "grapheme" });
+  el.innerHTML = [...seg.segment(el.textContent)].map((s) => s.segment === " " ? " " : `<span class="ch">${s.segment}</span>`).join("");
+});
+/* letters blur in from the right with wide spacing, then settle (signature title move) */
+U.lettersIn = (tl, sel, t, o = {}) => tl.fromTo(`${sel} .ch`,
+  { opacity: 0, x: o.x ?? 46, filter: `blur(${o.blur ?? 16}px)` },
+  { opacity: 1, x: 0, filter: "blur(0px)", duration: o.d ?? 0.45, ease: "expo.out", stagger: o.st ?? 0.035 }, t);
+/* a block rises a little and unblurs */
+U.riseIn = (tl, sel, t, o = {}) => tl.fromTo(sel,
+  { opacity: 0, y: o.y ?? 26, filter: "blur(10px)" },
+  { opacity: 1, y: 0, filter: "blur(0px)", duration: o.d ?? 0.4, ease: "power3.out", stagger: o.st ?? 0.08 }, t);
+/* pill / badge / chip pop with overshoot */
+U.pop = (tl, sel, t, o = {}) => tl.fromTo(sel,
+  { opacity: 0, scale: o.from ?? 0.6 },
+  { opacity: 1, scale: 1, duration: o.d ?? 0.32, ease: "back.out(2.2)", stagger: o.st ?? 0.1 }, t);
+/* line / underline / progress fill drawn left to right */
+U.draw = (tl, sel, t, o = {}) => tl.fromTo(sel, { scaleX: 0 }, { scaleX: 1, duration: o.d ?? 0.3, ease: "power2.inOut" }, t);
+/* typewriter: stepped clip wipe, `cps` characters per second */
+U.type = (tl, sel, t, o = {}) => { const n = document.querySelector(sel).textContent.length;
+  return tl.fromTo(sel, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: n / (o.cps ?? 22), ease: `steps(${n})` }, t); };
+/* wipe text in from behind a logo mark */
+U.wipe = (tl, sel, t, o = {}) => tl.fromTo(sel, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: o.d ?? 0.5, ease: "power3.out" }, t);
+/* blur out before the next scene (0.15–0.25 s before the cut) */
+U.blurOut = (tl, sel, t, o = {}) => tl.to(sel, { opacity: 0, filter: "blur(10px)", duration: o.d ?? 0.2, ease: "power2.in" }, t);
+/* whip pan: whole scene slides out left with motion blur; next one comes in from the right */
+U.whipOut = (tl, sel, t) => tl.to(sel, { x: -420, opacity: 0, filter: "blur(18px)", duration: 0.28, ease: "power3.in" }, t);
+U.whipIn  = (tl, sel, t) => tl.fromTo(sel, { x: 420, opacity: 0, filter: "blur(18px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.34, ease: "power3.out" }, t);
+/* slow drift on a hold so nothing is ever dead still */
+U.drift = (tl, sel, t, d) => tl.fromTo(sel, { scale: 1 }, { scale: 1.035, duration: d, ease: "none" }, t);
+
+/* ================= TIMELINE (absolute times) ================= */
+window.__timelines = window.__timelines || {};
+U.split(".split");
+const tl = gsap.timeline({ paused: true });
+
+/* S1 hook — on screen by frame ~6 */
+U.riseIn(tl, ".s1-k", 0.05);
+U.lettersIn(tl, ".s1-a", 0.1);
+U.lettersIn(tl, ".s1-b", 0.55);
+U.draw(tl, ".s1-u", 1.05);
+U.riseIn(tl, ".s1-c", 1.25);
+U.pop(tl, ".s1-p", 1.7);
+U.drift(tl, "#s1 .hero", 0.6, 2.4);
+U.whipOut(tl, "#s1", 2.92);
+
+/* S2 step 01 */
+U.whipIn(tl, "#s2", 3.2);
+U.draw(tl, ".s2-prog b.on", 3.3, { d: 0.4 });
+U.riseIn(tl, ".s2-n, .s2-t", 3.35);
+U.type(tl, ".s2-typed", 3.7, { cps: 24 });
+U.pop(tl, ".s2-bx", 4.35);
+tl.to(".s2-wide", { opacity: 0, scale: 0.85, rotation: -6, duration: 0.3, ease: "power2.in" }, 5.0);
+tl.fromTo(".s2-tall", { opacity: 0, scale: 0.85, rotation: 6 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.45, ease: "back.out(1.6)" }, 5.15);
+tl.to(".s2-send", { backgroundColor: "#1F6BFF", duration: 0.2 }, 5.0);
+U.pop(tl, ".s2-by", 5.55);
+U.riseIn(tl, ".s2-dim", 5.6);
+U.blurOut(tl, "#s2 > *", 6.4);
+
+/* S3 proof */
+U.riseIn(tl, ".s3-t", 6.65);
+tl.fromTo(".s3-ph", { opacity: 0, y: 160, rotationX: 10 }, { opacity: 1, y: 0, rotationX: 0, duration: 0.6, ease: "power3.out" }, 6.7);
+U.pop(tl, ".s3-b1", 7.2, { from: 0.8 });
+U.pop(tl, ".s3-b2", 7.6, { from: 0.8 });
+U.pop(tl, ".s3-c1, .s3-c2", 7.9, { st: 0.18 });
+U.drift(tl, ".s3-ph", 7.3, 1.9);
+U.blurOut(tl, "#s3 > *", 9.0);
+
+/* S4 outro (brand slot) */
+U.pop(tl, ".s4-m", 9.25, { from: 0.8, d: 0.4 });
+U.wipe(tl, ".s4-w", 9.55);
+U.riseIn(tl, ".s4-h", 9.95);
+
+window.__timelines["main"] = tl;
+</script>
+</body>
+</html>
