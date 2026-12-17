@@ -26,7 +26,7 @@ Versions are what the source Mac had on 2026-12-17. `install.py` is the source o
 | adu-motion-video | adunext/adu-motion-video @ 4ae737a0 | downloaded, then `patches/adu-chrome-viewport.patch` applied |
 | ui-motion-explainer, watch-video | this repo | copied |
 
-The pinned skills go to `~/.codex/skills/` and are linked into `~/.claude/skills/` (a junction on Windows), the same layout an existing `ai-config` setup uses, so the two never clash.
+The pinned skills go to `~/.codex/skills/` and are linked into `~/.claude/skills/` (a junction on Windows). A skill that is already there from another installer is left alone.
 
 ## Command-line tools
 
@@ -55,12 +55,11 @@ The pinned skills go to `~/.codex/skills/` and are linked into `~/.claude/skills
 | What | Notes |
 |---|---|
 | Claude Code | `claude auth login` |
-| GitHub CLI | `gh auth login` (this repo is private) |
 | Higgsfield AI connector | a claude.ai connector, tied to your account |
 
 ## Not in this kit
 
 These are on the source Mac but are not part of this kit:
 - `directing-stickman-videos` (823 MB, source not recorded): copy the folder by drive or cloud storage without `node_modules`, then run `npm install` inside it.
-- The personal Blender plugin for Codex.
-- The brand-specific series skill and its media, which live in the separate `ai-config` repo and iCloud.
+- A personal Blender plugin for Codex.
+- Brand-specific skills and media: they stay private and are set up separately.

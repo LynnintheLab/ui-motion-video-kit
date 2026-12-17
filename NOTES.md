@@ -10,4 +10,5 @@
 
 ## Next steps
 - First run on the Windows PC: paste the repo link into Claude there and check the Summary. Not yet run on real Windows.
+- Repo is public (since 2026-12-17).
 - Optional: add a background-music and SFX starter set to the skill (licensing permitting).

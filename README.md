@@ -8,11 +8,11 @@ Paste this repo's link into Claude on a new machine and say "set this up". Claud
 
 Do every step yourself. Ask the user only where a step says so.
 
-1. **Clone or update** into the home folder (this is a private repo: if `gh auth status` says not logged in, ask the user to run `gh auth login`):
-   - Mac: `gh repo clone <owner>/<repo> ~/ui-motion-video-kit`, or `git -C ~/ui-motion-video-kit pull` if it is already there
-   - Windows (PowerShell): `gh repo clone <owner>/<repo> "$HOME\ui-motion-video-kit"`, or `git -C "$HOME\ui-motion-video-kit" pull`
+1. **Clone or update** into the home folder (public repo, no sign-in needed):
+   - Mac: `git clone https://github.com/<owner>/<repo> ~/ui-motion-video-kit`, or `git -C ~/ui-motion-video-kit pull` if it is already there
+   - Windows (PowerShell): `git clone https://github.com/<owner>/<repo> "$HOME\ui-motion-video-kit"`, or `git -C "$HOME\ui-motion-video-kit" pull`
 
-   Take `<owner>/<repo>` from the link the user gave you.
+   Take `<owner>/<repo>` from the link the user gave you. No Git yet on Windows: `winget install --id Git.Git -e` first.
 2. **Run the installer** in the background (it takes several minutes):
    - Mac: `bash ~/ui-motion-video-kit/install.sh`
    - Windows: `powershell -ExecutionPolicy Bypass -File "$HOME\ui-motion-video-kit\install.ps1"`
@@ -40,6 +40,10 @@ Installer options: `--check` (report only), `--dry-run` (print commands), `--ext
 The full list with versions and sources is in [PLUGINS.md](PLUGINS.md).
 
 Skills are copied, not linked, so the clone can live anywhere. Anything already installed is left alone, so it is safe to run on a machine that already has some of this.
+
+## Credits
+
+The third-party plugins and skills are not copied into this repo: the installer fetches them from their own GitHub repos (listed in [PLUGINS.md](PLUGINS.md)), under their own licences. `onetake` is for noncommercial use only. `patches/adu-chrome-viewport.patch` changes a few lines of the MIT-licensed adunext/adu-motion-video.
 
 ## Files
 
